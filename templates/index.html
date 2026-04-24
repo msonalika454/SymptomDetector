@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Symptom Detector</title>
+    <meta
+      name="description"
+      content="Demo symptom checker. Select symptoms and see the top predictions."
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body data-theme="light">
+    <div class="bg" aria-hidden="true"></div>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar">
+      <div class="wrap topbar__inner">
+        <div class="brand" aria-label="Symptom Detector">
+          <span class="brand__mark" aria-hidden="true">🩺</span>
+          <span class="brand__name">Symptom Detector</span>
+        </div>
+        <div class="topbar__right">
+          <button class="btn btn--ghost btn--sm" id="themeToggleBtn" type="button" aria-label="Toggle theme">
+            Theme: Light
+          </button>
+          <div class="badge" title="This is a demonstration, not a diagnosis.">
+            For demo only
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="wrap main">
+      <section class="hero">
+        <div class="hero__content">
+          <h1 class="hero__title">Symptom Detector</h1>
+          <p class="hero__subtitle">
+            Pick symptoms, then see the most likely matches with clear confidence bars.
+            <span class="muted">Not medical advice.</span>
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#checker">Start symptom check</a>
+            <button class="btn btn--ghost" id="demoFillBtn" type="button">
+              Try a demo set
+            </button>
+          </div>
+        </div>
+        <div class="hero__card" aria-hidden="true">
+          <div class="pulse"></div>
+          <div class="hero__stat">
+            <div class="hero__statLabel">Fast</div>
+            <div class="hero__statValue">Top 5 results</div>
+          </div>
+          <div class="hero__stat">
+            <div class="hero__statLabel">Transparent</div>
+            <div class="hero__statValue">Matched symptoms shown</div>
+          </div>
+          <div class="hero__stat">
+            <div class="hero__statLabel">Calm UI</div>
+            <div class="hero__statValue">Glass + gradient</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="checker" class="grid">
+        <section class="card card--input" aria-label="Symptom input">
+          <header class="card__header">
+            <div>
+              <h2 class="card__title">Your symptoms</h2>
+              <p class="card__desc">
+                Search and add symptoms. Use the category buttons to jump to common groups.
+              </p>
+            </div>
+            <div class="card__meta">
+              <span class="pill" id="countPill" aria-live="polite">0 selected</span>
+            </div>
+          </header>
+
+          <div class="chips" id="chips" aria-label="Selected symptoms"></div>
+
+          <div class="field">
+            <label class="label" for="symptomSearch">Search symptoms</label>
+            <div class="search">
+              <input
+                id="symptomSearch"
+                class="input"
+                type="search"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="suggestionsList"
+                inputmode="search"
+                autocomplete="off"
+                placeholder="e.g. sore throat, fever, dry cough"
+                aria-describedby="searchHelp"
+              />
+              <button class="iconBtn" type="button" id="clearSearchBtn" aria-label="Clear search">
+                ✕
+              </button>
+            </div>
+            <div class="help" id="searchHelp">
+              Tip: press <kbd>Enter</kbd> to add the highlighted suggestion.
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="descBox">Describe how you feel (optional)</label>
+            <textarea
+              id="descBox"
+              class="textarea"
+              rows="4"
+              placeholder="Example: high fever for 2 days, chills, body ache, dry cough…"
+            ></textarea>
+            <div class="help">
+              You can use this instead of selecting symptoms, or combine both for better results.
+            </div>
+          </div>
+
+          <div class="filters" aria-label="Quick filters">
+            <button class="seg" type="button" data-cat="" aria-pressed="true">All</button>
+            <button class="seg" type="button" data-cat="General" aria-pressed="false">General</button>
+            <button class="seg" type="button" data-cat="Respiratory" aria-pressed="false">Respiratory</button>
+            <button class="seg" type="button" data-cat="Digestive" aria-pressed="false">Digestive</button>
+            <button class="seg" type="button" data-cat="Neurological" aria-pressed="false">Neurological</button>
+            <button class="seg" type="button" data-cat="Skin" aria-pressed="false">Skin</button>
+            <button class="seg" type="button" data-cat="Other" aria-pressed="false">Other</button>
+          </div>
+
+          <div class="suggestions" aria-label="Suggestions">
+            <div class="suggestions__head">
+              <span class="muted">Suggestions</span>
+              <span class="muted" id="hintText">Type to filter…</span>
+            </div>
+            <ul
+              class="suggestions__list"
+              id="suggestionsList"
+              role="listbox"
+              aria-label="Symptom suggestions"
+            ></ul>
+          </div>
+
+          <footer class="card__footer">
+            <button class="btn btn--ghost" id="clearAllBtn" type="button">
+              Clear
+            </button>
+            <button class="btn btn--primary" id="predictBtn" type="button">
+              Predict
+            </button>
+          </footer>
+        </section>
+
+        <aside class="card card--results" aria-label="Results">
+          <header class="card__header">
+            <div>
+              <h2 class="card__title">Results</h2>
+              <p class="card__desc">Top matches with confidence bars.</p>
+            </div>
+            <div class="card__meta">
+              <span class="pill pill--info" id="statusPill" aria-live="polite">Ready</span>
+            </div>
+          </header>
+
+          <div class="empty" id="emptyState">
+            <div class="empty__icon" aria-hidden="true">🧾</div>
+            <div class="empty__title">No predictions yet</div>
+            <div class="empty__text">
+              Select a few symptoms on the left, then press <b>Predict</b>.
+            </div>
+          </div>
+
+          <div class="results" id="results" hidden>
+            <div class="matched">
+              <div class="matched__title">Matched symptoms</div>
+              <div class="matched__list" id="matchedList"></div>
+            </div>
+            <div class="predList" id="predList"></div>
+            <div class="safety">
+              <div class="safety__title">Safety note</div>
+              <div class="safety__text">
+                If you feel very unwell, have chest pain, severe breathing difficulty,
+                fainting, or rapidly worsening symptoms, seek urgent medical care.
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer__inner">
+        <div class="muted">
+          This is a demo tool and not a medical diagnosis. Predictions are based on symptom overlap.
+        </div>
+      </div>
+    </footer>
+
+    <script id="ALL_SYMPTOMS" type="application/json">
+      {{ all_symptoms | tojson }}
+    </script>
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </body>
+</html>
